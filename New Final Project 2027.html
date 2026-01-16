@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<title>ITI Trade-wise MCQ Quiz</title>
+<style>
+body { font-family: Arial, sans-serif; padding: 20px; background-color: #f2f2f2; }
+h1, h2 { text-align: center; }
+.section { background: #fff; padding: 15px; margin: 10px 0; border-radius: 8px; box-shadow: 1px 1px 5px #aaa; display:flex; justify-content: space-between; align-items: flex-start; }
+.left { flex: 0 0 65%; }
+.right { flex: 0 0 30%; text-align:center; }
+input, select { padding: 5px; margin-top: 5px; width: 95%; }
+button { padding: 10px 20px; margin-top: 10px; border: none; border-radius: 5px; background-color: #4CAF50; color: white; cursor: pointer; }
+button:hover { background-color: #45a049; }
+#quiz { margin-top: 20px; }
+.options input { margin-right: 10px; }
+#result { margin-top: 20px; }
+table { border-collapse: collapse; width: 100%; background: #fff; margin-top:20px; }
+th, td { border: 1px solid #000; padding: 8px; text-align: left; }
+th { background-color: #f2f2f2; }
+img { border: 1px solid #000; }
+</style>
+</head>
+<body>
+
+<h1>Industrial Training Institute,Peth</h1>
+<h2>Trade-wise MCQ Quiz</h2>
+
+<!-- Form + Photo Right Side -->
+<div class="section">
+    <div class="left">
+        <!-- HEADER -->
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:15px;">
+
+    <!-- LEFT : Department + Institute -->
+    <div style="width:35%; font-size:22px; line-height:1.5;">
+        <b>Department:</b><br>
+        कौशल्य, रोजगार, उद्योजकता व नाविन्यता विभाग
+        व्यवसाय शिक्षण व प्रशिक्षण संचालनालय, महाराष्ट्र राज्य
+       <br>
+        <b>Institute:</b><br>
+        कै.गंगाराम जानू आवारी गुरूजी शासकीय औद्योगिक प्रशिक्षण संस्था,<br>
+        पेठ ता. पेठ जि. नाशिक
+    </div>
+ <!-- Left : Logo -->
+    <div style="width:25%; text-align:right;">
+        <img src="logo.png" style="width:90px;">
+    </div>
+
+</div>
+
+        <label>Candidate Name: </label><br>
+        <input type="text" id="studentName" placeholder="Name"><br><br>
+      
+        <label>Candidate Roll No:</label><br>
+        <input type="text" id="rollNo" placeholder="Roll No"><br><br>
+        <label>Trade: </label><br>
+        <select id="trade" onchange="loadQuestions()">
+            	<option value="">-- निवडा --</option>
+          	<option value="Electrician">Electrician</option>
+            	<option value="Fitter">Fitter</option>
+            	<option value="Computer Operator And Programming Assistant">Computer Operator And Programming Assistant</option>
+            	<option value="Welder">Welder</option>
+	<option value="Mechanic(Motor Vehicle)">Mechanic(Motor Vehicle)</option>
+	<option value="Dress Making">Dress Making</option>
+	<option value="Sewing Technology">Sewing Technology</option>
+	<option value="Wireman">Wireman </option>
+        </select><br><br>
+
+        <label>परीक्षा दिनांक: </label><br>
+        <input type="date" id="examDate"><br><br>
+    </div>
+
+    <div class="right">
+        <label>Candidate Photo Capture:</label><br>
+        <video id="video" width="180" height="150" autoplay style="border:1px solid #000;"></video>
+        <img id="photo" src="" alt="Captured Photo" style="width:180px;height:150px;display:none;border:1px solid #000;margin-top:10px;">
+        <br>
+        <button type="button" onclick="takePhoto()">Capture Photo</button>
+        <canvas id="canvas" width="180" height="150" style="display:none;"></canvas>
+    </div>
+</div>
+
+<div id="quiz"></div>
+
+<button onclick="submitQuiz(event)">Submit</button>
+<button onclick="printResult()" style="background-color:#2196F3;">Print Result</button>
+
+<div id="result"></div>
+
+<script>
+// Trade-wise Questions
+const tradeQuestions = {
+    "Electrician": [
+        {q:"Alternating Current म्हणजे काय?", options:["A) स्थिर प्रवाह","B) बदलता प्रवाह","C) फक्त पॉझिटिव्ह","D) फक्त नेगेटिव्ह"], answer:"B) बदलता प्रवाह"},
+        {q:"Transformer काय काम करतो?", options:["A) Voltage वाढवतो","B) Current वाढवतो","C) Resistance कमी करतो","D) Power वाढवतो"], answer:"A) Voltage वाढवतो"},
+        {q:"Fuse चा मुख्य कार्य काय आहे?", options:["A) Current पास करतो","B) Circuit सुरक्षित करतो","C) Voltage वाढवतो","D) None"], answer:"B) Circuit सुरक्षित करतो"},
+        {q:"LED काय आहे?", options:["A) Light Emitting Diode","B) Low Energy Device","C) Large Electronic Device","D) None"], answer:"A) Light Emitting Diode"},
+        {q:"Short Circuit मध्ये काय होते?", options:["A) Resistance वाढतो","B) Current खूप वाढतो","C) Voltage कमी होतो","D) काहीही नाही"], answer:"B) Current खूप वाढतो"}
+    ],
+    "Fitter": [
+        {q:"Drill machine चालवताना मुख्य धोका कोणता आहे?", options:["A) Electrical Shock","B) Tool slipping","C) Flying debris","D) सर्व वरील"], answer:"D) सर्व वरील"},
+        {q:"File वापरताना कोणती सुरक्षा आवश्यक?", options:["A) Gloves","B) Goggles","C) Apron","D) सर्व वरील"], answer:"D) सर्व वरील"},
+        {q:"Vernier Caliper वापरून काय मोजता येते?", options:["A) Diameter","B) Length","C) Depth","D) सर्व वरील"], answer:"D) सर्व वरील"},
+        {q:"Lathe Machine मुख्य काम काय आहे?", options:["A) Cutting","B) Shaping","C) Drilling","D) सर्व वरील"], answer:"D) सर्व वरील"},
+        {q:"Hack Saw चा उपयोग काय आहे?", options:["A) Metal Cutting","B) Wood Cutting","C) Plastic Cutting","D) सर्व वरील"], answer:"A) Metal Cutting"}
+    ],
+    "Computer Operator And Programming Assistant": [
+        {q:"Which of the following is an input device?", options:["A) Monitor","B) Keyboard","C) Printer","D) Speaker"], answer:"B) Keyboard"},
+        {q:"CPU चा मुख्य कार्य काय आहे?", options:["A) Storage","B) Processing","C) Display","D) Input"], answer:"B) Processing"},
+        {q:"RAM चा मुख्य कार्य काय आहे?", options:["A) Permanent Storage","B) Temporary Storage","C) Input","D) Output"], answer:"B) Temporary Storage"},
+        {q:"Which is software?", options:["A) Keyboard","B) Windows OS","C) Mouse","D) Monitor"], answer:"B) Windows OS"},
+        {q:"HTTP चा अर्थ काय?", options:["A) Hyper Text Transfer Protocol","B) High Transfer Text Protocol","C) Hyper Text Translate Protocol","D) None"], answer:"A) Hyper Text Transfer Protocol"},
+        {q:"What type of device is a printer?,प्रिंटर किस प्रकार की डिवाइस है? ", options:["A) Input Device/इनपुट डिवाइस ","B) Output Device/आउटपुट डिवाइस ","C) Processing Device/प्रोसेसिंग डिवाइस ","D) Calculating Device/कैलकुलेटिंग डिवाइस "], answer:"B) Output Device/आउटपुट डिवाइस "},
+        {q:"In which icon deleted files and folders are found?,डिलीट की गई फ़ाइलें और फ़ोल्डर्स किस आइकन में पाए जाते हैं? ", options:["A) My Computer ","B) Microsoft Edge ","C) Recycle Bin ","D) Google Chrome "], answer:"C) Recycle Bin "},
+        {q:"Which control panel is used to change the system date?,कंट्रोल पैनल में उस टूल का नाम बताएं जिससे हम सिस्टम की तारीख बदल सकते हैं?", options:["A) User Account / यूजर अकाउंट ","B) System / सिस्टम ","C) Date and Time / तिथि और समय ","D) Fonts / फोंट्स "], answer:"C) Date and Time / तिथि और समय "},
+        {q:"Which shortcut key refreshes Windows desktop?,विंडोज़ डेस्कटॉप को रिफ्रेश करने के लिए उपयोग की जाने वाली शॉर्टकट की का नाम बताइए।", options:["A) F1","B) F3 ","C) F8 ","D) F5 "], answer:"D) F5 "},
+        {q:"What is the standard file extension of scan image?,स्कैन इमेज का मानक फाइल एक्सटेंशन क्या है?", options:["A)  .jpg","B) .doc ","C) .bak ","D).exe "], answer:"A)  .jpg"},
+        {q:"What is the process of deleting all the data on the hard drive?,हार्ड ड्राइव पर सभी डेटा को डिलीट करने की प्रक्रिया क्या है? ", options:["A)  Delete ","B) Formatting","C) Uninstall   ","D) Erase "], answer:"B) Formatting"}
+    ],
+    "Welder": [
+        {q:"Welding करताना कोणती सुरक्षा आवश्यक आहे?", options:["A) Safety Goggles","B) Gloves","C) Apron","D) सर्व वरील"], answer:"D) सर्व वरील"},
+        {q:"Arc Welding मध्ये कोणता current वापरला जातो?", options:["A) AC","B) DC","C) दोन्ही","D) काही नाही"], answer:"C) दोन्ही"},
+        {q:"Gas Welding मध्ये मुख्य fuel काय आहे?", options:["A) Oxygen","B) Acetylene","C) Nitrogen","D) Hydrogen"], answer:"B) Acetylene"},
+        {q:"Welding Helmet का वापरतो?", options:["A) Face Protection","B) Hand Protection","C) Body Protection","D) None"], answer:"A) Face Protection"},
+        {q:"Spot Welding मुख्यतः कुठे वापरतात?", options:["A) Automobile","B) Textile","C) Electronics","D) Agriculture"], answer:"A) Automobile"}
+ ],
+    "Mechanic(Motor Vehicle)": [
+        {q:"Welding करताना कोणती सुरक्षा आवश्यक आहे?", options:["A) Safety Goggles","B) Gloves","C) Apron","D) सर्व वरील"], answer:"D) सर्व वरील"},
+        {q:"Arc Welding मध्ये कोणता current वापरला जातो?", options:["A) AC","B) DC","C) दोन्ही","D) काही नाही"], answer:"C) दोन्ही"},
+        {q:"Gas Welding मध्ये मुख्य fuel काय आहे?", options:["A) Oxygen","B) Acetylene","C) Nitrogen","D) Hydrogen"], answer:"B) Acetylene"},
+        {q:"Welding Helmet का वापरतो?", options:["A) Face Protection","B) Hand Protection","C) Body Protection","D) None"], answer:"A) Face Protection"},
+        {q:"Spot Welding मुख्यतः कुठे वापरतात?", options:["A) Automobile","B) Textile","C) Electronics","D) Agriculture"], answer:"A) Automobile"}
+],
+    "Dress Making": [
+        {q:"Welding करताना कोणती सुरक्षा आवश्यक आहे?", options:["A) Safety Goggles","B) Gloves","C) Apron","D) सर्व वरील"], answer:"D) सर्व वरील"},
+        {q:"Arc Welding मध्ये कोणता current वापरला जातो?", options:["A) AC","B) DC","C) दोन्ही","D) काही नाही"], answer:"C) दोन्ही"},
+        {q:"Gas Welding मध्ये मुख्य fuel काय आहे?", options:["A) Oxygen","B) Acetylene","C) Nitrogen","D) Hydrogen"], answer:"B) Acetylene"},
+        {q:"Welding Helmet का वापरतो?", options:["A) Face Protection","B) Hand Protection","C) Body Protection","D) None"], answer:"A) Face Protection"},
+        {q:"Spot Welding मुख्यतः कुठे वापरतात?", options:["A) Automobile","B) Textile","C) Electronics","D) Agriculture"], answer:"A) Automobile"}
+    ],
+        "Sewing Technology": [
+        {q:"Welding करताना कोणती सुरक्षा आवश्यक आहे?", options:["A) Safety Goggles","B) Gloves","C) Apron","D) सर्व वरील"], answer:"D) सर्व वरील"},
+        {q:"Arc Welding मध्ये कोणता current वापरला जातो?", options:["A) AC","B) DC","C) दोन्ही","D) काही नाही"], answer:"C) दोन्ही"},
+        {q:"Gas Welding मध्ये मुख्य fuel काय आहे?", options:["A) Oxygen","B) Acetylene","C) Nitrogen","D) Hydrogen"], answer:"B) Acetylene"},
+        {q:"Welding Helmet का वापरतो?", options:["A) Face Protection","B) Hand Protection","C) Body Protection","D) None"], answer:"A) Face Protection"},
+        {q:"Spot Welding मुख्यतः कुठे वापरतात?", options:["A) Automobile","B) Textile","C) Electronics","D) Agriculture"], answer:"A) Automobile"}
+ ],
+        "Wireman": [
+        {q:"Welding करताना कोणती सुरक्षा आवश्यक आहे?", options:["A) Safety Goggles","B) Gloves","C) Apron","D) सर्व वरील"], answer:"D) सर्व वरील"},
+        {q:"Arc Welding मध्ये कोणता current वापरला जातो?", options:["A) AC","B) DC","C) दोन्ही","D) काही नाही"], answer:"C) दोन्ही"},
+        {q:"Gas Welding मध्ये मुख्य fuel काय आहे?", options:["A) Oxygen","B) Acetylene","C) Nitrogen","D) Hydrogen"], answer:"B) Acetylene"},
+        {q:"Welding Helmet का वापरतो?", options:["A) Face Protection","B) Hand Protection","C) Body Protection","D) None"], answer:"A) Face Protection"},
+        {q:"Spot Welding मुख्यतः कुठे वापरतात?", options:["A) Automobile","B) Textile","C) Electronics","D) Agriculture"], answer:"A) Automobile"}
+    ]
+};
+
+let currentQuestions=[];
+let lastResultHTML="";
+
+function numberToWords(n){
+    const words=["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten",
+    "Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen","Twenty"];
+    if(n<=20) return words[n];
+    else if(n<=100){ const tens=["","Ten","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"]; return tens[Math.floor(n/10)] + (n%10!==0?"-"+words[n%10]:""); }
+    else return n;
+}
+
+function loadQuestions(){
+    const trade=document.getElementById('trade').value;
+    const quizDiv=document.getElementById('quiz');
+    quizDiv.innerHTML="";
+    if(trade && tradeQuestions[trade]){
+        currentQuestions=tradeQuestions[trade];
+        currentQuestions.forEach((q,index)=>{
+            const div=document.createElement('div');
+            div.className='section';
+            div.innerHTML=`<p>${index+1}. ${q.q}</p>`;
+            q.options.forEach(opt=>{
+                div.innerHTML += `<div class="options"><input type="radio" name="q${index}" value="${opt}">${opt}</div>`;
+            });
+            quizDiv.appendChild(div);
+        });
+    } else currentQuestions=[];
+}
+function submitQuiz(event){
+    
+    const name = document.getElementById('studentName').value.trim();
+    const rollNo = document.getElementById('rollNo').value.trim();
+    const trade = document.getElementById('trade').value;
+    const date = document.getElementById('examDate').value;
+    const photoSrc = document.getElementById('photo').src;
+    
+
+
+     if(!name || !rollNo || !trade || !date){
+        alert("कृपया सर्व माहिती भरा!");
+        return;
+    }
+ if(photoSrc === ""){
+        alert("कृपया फोटो Capture करा!");
+        return;
+    }
+
+   let correct = 0;
+currentQuestions.forEach((q, index) => {
+    const selected = document.querySelector(`input[name="q${index}"]:checked`);
+    if (selected && selected.value === q.answer) {
+        correct++;
+    }
+});
+
+const totalQuestions = currentQuestions.length;
+const totalMarks = 100;
+
+let score;
+
+// ✅ GOLDEN RULE
+if (correct === totalQuestions) {
+    score = 100; // 🔥 सगळे बरोबर = 100%
+} else {
+    score = Math.floor((correct / totalQuestions) * totalMarks);
+}
+
+const percent = score;
+const grade = (percent >= 75) ? "A" : (percent >= 60) ? "B" : "C";
+const marksInWords = numberToWords(score);
+
+
+    lastResultHTML=`
+<table style="width:100%; border-collapse: collapse;">
+<tr>
+<td style="width:70%; vertical-align: top;">
+<table>
+<tr><th>Student Name</th><td>${name}</td></tr>
+<tr><th>Roll No</th><td>${rollNo}</td></tr>
+<tr><th>Trade</th><td>${trade}</td></tr>
+<tr><th>Exam Date</th><td>${date}</td></tr>
+<tr><th>Marks Obtained</th><td>${score} / 100 (${marksInWords})</td></tr>
+<tr><th>Total Marks</th><td>${totalMarks}</td></tr>
+<tr><th>Percentage</th><td>${percent.toFixed(2)}%</td></tr>
+<tr><th>Grade</th><td>${grade}</td></tr>
+
+</table>
+</td>
+<td style="width:30%; text-align:center; vertical-align: top;">
+<img src="${photoSrc}" style="width:120px; height:150px; border:1px solid #000;">
+<img src="logo.png" style="width:80px; float:Left; margin-Left:15px;">
+</td>
+</tr>
+</table>
+`;
+    document.getElementById('result').innerHTML=lastResultHTML;
+}
+
+function printResult(){
+    if(lastResultHTML===""){ alert("कृपया आधी Submit करा!"); return; }
+    const printWindow=window.open('','','height=700,width=900');
+    printWindow.document.write('<html><head><title>Result Sheet</title>');
+    printWindow.document.write('<style>table{border-collapse:collapse;width:100%;} th,td{border:1px solid #000;padding:8px;text-align:left;} th{background:#f2f2f2;} img{border:1px solid #000;}</style>');
+    printWindow.document.write('</head><body>');
+    printWindow.document.write(`
+<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:15px;">
+
+<div style="width:55%; font-size:22px;">
+<b>Department:</b><br>
+कौशल्य, रोजगार, उद्योजकता व नाविन्यता विभाग<br>
+व्यवसाय शिक्षण व प्रशिक्षण संचालनालय, महाराष्ट्र राज्य
+<br><br>
+<b>Institute:</b><br>
+कै.गंगाराम जानू आवारी गुरूजी शासकीय औद्योगिक प्रशिक्षण संस्था,<br>
+पेठ ता. पेठ जि. नाशिक
+</div>
+
+<div style="width:30%; text-align:center;">
+<h2 style="margin:0;">ITI Trade-wise MCQ Result</h2>
+</div>
+
+<div style="width:25%; text-align:right;">
+</div>
+
+</div>
+`);
+
+    printWindow.document.write(lastResultHTML);
+    printWindow.document.write('</body></html>');
+    printWindow.document.close();
+    printWindow.print();
+}
+
+// Webcam
+const video=document.getElementById('video');
+const photo=document.getElementById('photo');
+let stream;
+navigator.mediaDevices.getUserMedia({video:true})
+.then(s=>{
+    stream=s;
+    video.srcObject=stream;
+})
+.catch(err=>{ console.error("Webcam access error: ", err); });
+
+function takePhoto(){
+    const canvas=document.getElementById('canvas');
+    const context=canvas.getContext('2d');
+    context.drawImage(video,0,0,canvas.width,canvas.height);
+    const photoData=canvas.toDataURL('image/png');
+
+    // Replace video with photo at same place
+    video.style.display='none';
+    photo.style.display='block';
+    photo.src=photoData;
+
+    // Stop camera
+    if(stream){
+        stream.getTracks().forEach(track=>track.stop());
+        video.srcObject=null;
+    }
+}
+</script>
+
+</body>
+</html>
